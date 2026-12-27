@@ -14,6 +14,7 @@
         const audio = document.getElementById("audio"); // you play audio through this
         const canvas = document.getElementById("canvas"); // the tag we draw our visualizer to
         const ctx = canvas.getContext("2d"); // allows us to draw to the canvas
+        const maxHeight = canvas.height / 2;
         file.onchange = () => { // makes the function run whenever you upload a file
             if (!file.files.length) return; // only run if a file was selected
             
@@ -41,6 +42,10 @@
 
             audioCtx.resume();
         };
+        function getColor(amplitude) {
+            const hue = amplitude / 255 * 360; // map amplitude to hue
+            return `hsl(${hue}, 80%, 60%)`; // return a color based on the amplitude
+        }
         function draw() { // define a function called 'draw'
             analyzer.getByteFrequencyData(data);
 
@@ -48,9 +53,9 @@
 
             const barWidth = canvas.width / data.length; // define a bar width
             for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
-                const height = (data[i] / 255) * canvas.height;
+                const height = (data[i] / 255) * maxHeight;;
                 const amplitude = data[i];
-                ctx.fillStyle = `hsl(${amplitude / 255 * 360}, 80%, 60%)`;
+                ctx.fillStyle = getColor(amplitude);
                 ctx.fillRect(
                     i * barWidth,
                     canvas.height / 2 - height,
@@ -64,29 +69,36 @@
                     height
                 ); // create one bar!
             }
-            for (let p of particles) {
-                p.x += p.velox;
-                p.y += p.veloy;
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
 
-                if (p.x < 0) p.x = canvas.width;
-                if (p.x > canvas.width) p.x = 0;
-                if (p.y < 0) p.y = canvas.height;
-                if (p.y > canvas.height) p.y = 0;
+                const amplitude = data[i % data.length];
+                p.x += p.velox * (1 + amplitude / 50);
+                p.y += p.veloy * (1 + amplitude / 50);
                 
+                //make boundaries for particles
+                if (p.x < 0 || p.x > canvas.width) {
+                    p.velox *= -1;
+                }
+                if (p.y < 0 || p.y > canvas.height) {
+                    p.veloy *= -1;
+                }
+
                 ctx.beginPath();
-                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                ctx.fillStyle = `hsl(${data[Math.floor(Math.random() * data.length)] / 255 * 360}, 80%, 60%)`;
+                ctx.arc(p.x, p.y, p.size + amplitude / 100, 0, Math.PI * 2);
+                ctx.fillStyle = getColor(amplitude);
                 ctx.fill();
             }
+
             requestAnimationFrame(draw);
         }
         const particles = [];
-        for (let i = 0; i < 50; i++) {
+        for (let i = 0; i < 30; i++) {
             particles.push({
                 x: Math.random() * canvas.width,
                 y: Math.random() * canvas.height,
-                velox: Math.random() * 2,
-                veloy: Math.random() * 2,
+                velox: (Math.random() - 0.5) * 4,
+                veloy: (Math.random() - 0.5) * 4,
                 size: Math.random() * 3 + 1
             });
         }
