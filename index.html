@@ -32,7 +32,7 @@
                 source.connect(analyzer); // connect analyzer to the audio 
                 analyzer.connect(audioCtx.destination); // send to your speakers
 
-                analyzer.fftSize = 128; // scary fast fourier transform, the math that lets this happen
+                analyzer.fftSize = 512; // scary fast fourier transform, the math that lets this happen
 
                 data = new Uint8Array(analyzer.frequencyBinCount); // array of frequencies!
 
@@ -48,11 +48,26 @@
 
             const barWidth = canvas.width / data.length; // define a bar width
             for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
-                const height = data[i];
-                ctx.fillStyle = `hsl(${i / data.length * 360 + 5}, 80%, 60%)`;
+                const height = (data[i] / 255) * canvas.height;
+                const amplitude = data[i];
+                let color;
+                if (amplitude < 85) {
+                    color = "violet";
+                } else if (amplitude < 170) {
+                    color = "magenta";
+                } else {
+                    color = "cyan";
+                }
+                ctx.fillStyle = color;
                 ctx.fillRect(
                     i * barWidth,
-                    canvas.height - height,
+                    canvas.height / 2 - height,
+                    barWidth - 1,
+                    height
+                ); // create one bar!
+                ctx.fillRect(
+                    i * barWidth,
+                    canvas.height / 2,
                     barWidth - 1,
                     height
                 ); // create one bar!
