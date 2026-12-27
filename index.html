@@ -50,15 +50,7 @@
             for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
                 const height = (data[i] / 255) * canvas.height;
                 const amplitude = data[i];
-                let color;
-                if (amplitude < 85) {
-                    color = "violet";
-                } else if (amplitude < 170) {
-                    color = "magenta";
-                } else {
-                    color = "cyan";
-                }
-                ctx.fillStyle = color;
+                ctx.fillStyle = `hsl(${amplitude / 255 * 360}, 80%, 60%)`;
                 ctx.fillRect(
                     i * barWidth,
                     canvas.height / 2 - height,
@@ -72,7 +64,31 @@
                     height
                 ); // create one bar!
             }
+            for (let p of particles) {
+                p.x += p.velox;
+                p.y += p.veloy;
+
+                if (p.x < 0) p.x = canvas.width;
+                if (p.x > canvas.width) p.x = 0;
+                if (p.y < 0) p.y = canvas.height;
+                if (p.y > canvas.height) p.y = 0;
+                
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = `hsl(${data[Math.floor(Math.random() * data.length)] / 255 * 360}, 80%, 60%)`;
+                ctx.fill();
+            }
             requestAnimationFrame(draw);
+        }
+        const particles = [];
+        for (let i = 0; i < 50; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                velox: Math.random() * 2,
+                veloy: Math.random() * 2,
+                size: Math.random() * 3 + 1
+            });
         }
         
     </script>
